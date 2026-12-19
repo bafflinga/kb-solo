@@ -35,9 +35,15 @@ interface HarnessProps {
   settings: AppSettings
   onPatch(patch: Partial<AppSettings>): void
   onClearProgress(scope: ClearScope): void
+  lessonsEnabled?: boolean
 }
 
-function Harness({ settings, onPatch, onClearProgress }: HarnessProps) {
+function Harness({
+  settings,
+  onPatch,
+  onClearProgress,
+  lessonsEnabled = false,
+}: HarnessProps) {
   const i18n = useI18n()
   return (
     <SettingsPanel
@@ -45,6 +51,10 @@ function Harness({ settings, onPatch, onClearProgress }: HarnessProps) {
       onPatch={onPatch}
       onClearProgress={onClearProgress}
       i18n={i18n}
+      lessonsEnabled={lessonsEnabled}
+      lessonsInverted={false}
+      onSetLessonsEnabled={vi.fn()}
+      onSetLessonsInverted={vi.fn()}
     />
   )
 }
@@ -69,13 +79,17 @@ describe('SettingsPanel shortcuts', () => {
     container.remove()
   })
 
-  async function render(settings = DEFAULT_SETTINGS): Promise<void> {
+  async function render(
+    settings = DEFAULT_SETTINGS,
+    lessonsEnabled = false,
+  ): Promise<void> {
     await act(async () => {
       root.render(
         <Harness
           settings={settings}
           onPatch={onPatch}
           onClearProgress={() => undefined}
+          lessonsEnabled={lessonsEnabled}
         />,
       )
     })
@@ -169,6 +183,18 @@ describe('SettingsPanel shortcuts', () => {
       input.click()
     })
     expect(onPatch).toHaveBeenCalledWith({ showContentEditor: true })
+  })
+
+  it('hides the allow-hiding-lessons setting when the content editor is off', async () => {
+    await render({ ...DEFAULT_SETTINGS, showContentEditor: false })
+
+    expect(container.textContent).not.toContain('Allow hiding lessons')
+  })
+
+  it('shows the allow-hiding-lessons setting when the content editor is on', async () => {
+    await render({ ...DEFAULT_SETTINGS, showContentEditor: true })
+
+    expect(container.textContent).toContain('Allow hiding lessons')
   })
 
   it('shows the configured shortcuts', async () => {

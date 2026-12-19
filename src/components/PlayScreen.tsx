@@ -6,7 +6,7 @@ import type {
   GenerationSentenceSource,
 } from '../domain/lessons/generationAreas'
 import { nextLesson } from '../domain/lessons/registry'
-import type { LessonProvider } from '../domain/lessons/types'
+import type { LessonMeta, LessonProvider } from '../domain/lessons/types'
 import type { Score, Stars } from '../domain/scoring'
 import type { Code, Layout, LayoutId } from '../domain/types'
 import {
@@ -52,6 +52,7 @@ export interface PlayScreenProps {
   paceLevel?: PaceLevel
   suspended?: boolean
   shortcuts?: ShortcutSettings
+  lessons?: readonly LessonMeta[]
   now?: () => number
   best?: LessonProgress
   onFinish?(result: LessonResult): void
@@ -74,6 +75,7 @@ export function PlayScreen({
   paceLevel = 'off',
   suspended = false,
   shortcuts = DEFAULT_SHORTCUTS,
+  lessons,
   now,
   best,
   onFinish,
@@ -227,7 +229,7 @@ export function PlayScreen({
 
   const finished = state.status === 'success' || state.status === 'failure'
   const language = lesson.meta.language
-  const next = nextLesson(lesson.meta)
+  const next = nextLesson(lesson.meta, lessons)
 
   const goToNext = useCallback(() => {
     if (next) {

@@ -7,10 +7,19 @@ import {
   useMemo,
   useRef,
   useState,
+  useSyncExternalStore,
 } from 'react'
 import { mapFocusCodes, resolveLessonLayout } from '../app/lessonLayout'
 import { usedCodesForLesson } from '../app/lessonPreview'
 import { routeKey } from '../app/navigation'
+import {
+  getLessonVisibilityState,
+  lessonsFor,
+  setLessonHidden,
+  setLessonsEnabled,
+  setLessonsInverted,
+  subscribeLessonVisibility,
+} from '../app/lessonVisibility'
 import { loadSettings, updateSettings } from '../app/settings'
 import type { AppSettings, ClearScope } from '../app/settings'
 import { navigate, useHashRoute } from '../app/useHashRoute'
@@ -23,7 +32,7 @@ import {
   refreshStatus,
 } from '../domain/lessons/contentStore'
 import { loadFaker } from '../domain/lessons/fakerGenerator'
-import { allLessons, getLessonMeta } from '../domain/lessons/registry'
+import { getLessonMeta } from '../domain/lessons/registry'
 import type { LessonContentMap } from '../domain/lessons/types'
 import { LANGUAGE_CODES, LANGUAGE_LABEL } from '../domain/languages'
 import type { Code, ContentLanguage } from '../domain/types'
@@ -229,9 +238,22 @@ export default function AppShell() {
 
   const progress = allProgress(settings.paceLevel)
   const completedIds = completedLessonIds()
+  const visibility = useSyncExternalStore(
+    subscribeLessonVisibility,
+    getLessonVisibilityState,
+  )
 
-  const lessons = allLessons().filter(
-    (meta) => meta.language === settings.contentLanguage,
+  const shownLessons = useMemo(() => lessonsFor(visibility), [visibility])
+  const shownIds = useMemo(
+    () => new Set(shownLessons.map((meta) => meta.id)),
+    [shownLessons],
+  )
+  const lessons = useMemo(
+    () =>
+      shownLessons.filter(
+        (meta) => meta.language === settings.contentLanguage,
+      ),
+    [shownLessons, settings.contentLanguage],
   )
 
   const [menuKeyboard] = useState(createKeyboardController)
@@ -263,6 +285,17 @@ export default function AppShell() {
     () => (lessonMeta ? mapFocusCodes(lessonMeta, lessonLayout) : undefined),
     [lessonMeta, lessonLayout],
   )
+
+  const hiddenLesson =
+    route.screen === 'lesson' &&
+    lessonMeta !== undefined &&
+    !shownIds.has(lessonMeta.id)
+
+  useEffect(() => {
+    if (hiddenLesson) {
+      navigate('#/')
+    }
+  }, [hiddenLesson])
 
   const hoveredMeta =
     route.screen === 'menu' && hovered?.key === currentKey
@@ -343,6 +376,9 @@ export default function AppShell() {
                 version={contentVersion}
                 onChange={handleContentChange}
                 notify={notify}
+                enabled={visibility.enabled}
+                hiddenIds={visibility.hidden}
+                onToggleHidden={(id, hidden) => setLessonHidden(id, hidden)}
               />
             </Suspense>
           )}
@@ -351,14 +387,14 @@ export default function AppShell() {
             <Suspense fallback={loadingPanel(t('stats'))}>
               <StatsScreen
                 progress={progress}
-                lessons={allLessons()}
+                lessons={shownLessons}
                 paceLevel={settings.paceLevel}
               />
             </Suspense>
           )}
 
           {route.screen === 'lesson' &&
-            (lessonMeta ? (
+            (lessonMeta && !hiddenLesson ? (
               <ContentErrorBoundary
                 fallback={
                   <section className="panel">
@@ -394,6 +430,7 @@ export default function AppShell() {
                     paceLevel={settings.paceLevel}
                     suspended={settingsOpen}
                     shortcuts={settings.shortcuts}
+                    lessons={lessons}
                     best={progress.find(
                       (item) => item.lessonId === lessonMeta.id,
                     )}
@@ -443,6 +480,7 @@ export default function AppShell() {
                 language={settings.contentLanguage}
                 progress={progress}
                 completedIds={completedIds}
+                lessonIds={shownIds}
                 onSelect={(id) =>
                   navigate(`#/lesson/${encodeURIComponent(id)}`)
                 }
@@ -483,6 +521,10 @@ export default function AppShell() {
               onPatch={patch}
               onClearProgress={clear}
               i18n={i18n}
+              lessonsEnabled={visibility.enabled}
+              lessonsInverted={visibility.inverted}
+              onSetLessonsEnabled={setLessonsEnabled}
+              onSetLessonsInverted={setLessonsInverted}
             />
           </Suspense>
         )}

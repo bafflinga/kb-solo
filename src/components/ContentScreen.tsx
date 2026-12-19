@@ -30,6 +30,9 @@ export interface ContentScreenProps {
   version: number
   onChange(): void
   notify(message: string): void
+  enabled: boolean
+  hiddenIds: ReadonlySet<string>
+  onToggleHidden(id: string, hidden: boolean): void
 }
 
 export function ContentScreen({
@@ -39,6 +42,9 @@ export function ContentScreen({
   version,
   onChange,
   notify,
+  enabled,
+  hiddenIds,
+  onToggleHidden,
 }: ContentScreenProps) {
   const { t } = useI18n()
   const [activeLanguage, setActiveLanguage] = useState(language)
@@ -138,6 +144,7 @@ export function ContentScreen({
               const kind = meta.kind
                 ? t(`contentKind.${meta.kind}` as MessageKey)
                 : ''
+              const hidden = hiddenIds.has(meta.id)
               return (
                 <li
                   className={
@@ -147,17 +154,39 @@ export function ContentScreen({
                   }
                   key={meta.id}
                 >
+                  {enabled && (
+                    <label
+                      className="content-lesson-hidden"
+                      title={t('contentHideLesson')}
+                    >
+                      <input
+                        type="checkbox"
+                        checked={hidden}
+                        aria-label={t('contentHideLesson')}
+                        onChange={(event) =>
+                          onToggleHidden(meta.id, event.target.checked)
+                        }
+                      />
+                      <span aria-hidden="true" className="content-eye">
+                        {hidden ? '🚫' : '👁'}
+                      </span>
+                    </label>
+                  )}
                   <button
                     type="button"
                     className="content-lesson-button"
-                    aria-current={selectedId === meta.id ? 'true' : undefined}
+                    aria-current={
+                      selectedId === meta.id ? 'true' : undefined
+                    }
                     onClick={() => setSelectedId(meta.id)}
                   >
                     <span>{title}</span>
                     <span className="muted">{kind}</span>
                   </button>
                   {editedIds.has(meta.id) && (
-                    <span className="content-edited">{t('contentEdited')}</span>
+                    <span className="content-edited">
+                      {t('contentEdited')}
+                    </span>
                   )}
                 </li>
               )

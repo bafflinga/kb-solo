@@ -247,6 +247,10 @@
   gap: 0.5rem;
 }
 
+.padded {
+  padding-left: 1rem;
+}
+
 .field select {
   background: #1b1f27;
   color: inherit;
@@ -468,6 +472,18 @@
 .content-edited {
   color: #f5c77a;
   font-size: 0.8rem;
+}
+
+.content-lesson-hidden {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  cursor: pointer;
+}
+
+.content-lesson-hidden .content-eye {
+  font-size: 1rem;
+  line-height: 1;
 }
 
 .content-actions,

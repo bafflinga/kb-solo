@@ -34,6 +34,10 @@ interface SettingsPanelProps {
   onPatch(patch: Partial<AppSettings>): void
   onClearProgress(scope: ClearScope): void
   i18n: I18nValue
+  lessonsEnabled: boolean
+  lessonsInverted: boolean
+  onSetLessonsEnabled(enabled: boolean): void
+  onSetLessonsInverted(inverted: boolean): void
 }
 
 interface ShortcutFieldProps {
@@ -128,6 +132,10 @@ export function SettingsPanel({
   onPatch,
   onClearProgress,
   i18n,
+  lessonsEnabled,
+  lessonsInverted,
+  onSetLessonsEnabled,
+  onSetLessonsInverted,
 }: SettingsPanelProps) {
   const { t, n } = i18n
   const [quota, setQuota] = useState<QuotaInfo>()
@@ -490,6 +498,40 @@ export function SettingsPanel({
           </label>
           {settings.showContentEditor && (
             <p className="muted">{t('showContentEditorHint')}</p>
+          )}
+          {settings.showContentEditor && (
+            <div className="padded">
+              <label className="field checkbox">
+                <input
+                  type="checkbox"
+                  checked={lessonsEnabled}
+                  onChange={(event) =>
+                    onSetLessonsEnabled(event.target.checked)
+                  }
+                />
+                <span>{t('allowHidingLessons')}</span>
+              </label>
+              {lessonsEnabled && (
+                <p className="muted">{t('allowHidingLessonsHint')}</p>
+              )}
+              {lessonsEnabled && (
+                <div className="padded">
+                  <label className="field checkbox">
+                    <input
+                      type="checkbox"
+                      checked={lessonsInverted}
+                      onChange={(event) =>
+                        onSetLessonsInverted(event.target.checked)
+                      }
+                    />
+                    <span>{t('showOnlyHiddenLessons')}</span>
+                  </label>
+                  {lessonsInverted && (
+                    <p className="muted">{t('showOnlyHiddenLessonsHint')}</p>
+                  )}
+                </div>
+              )}
+            </div>
           )}
           <h4 className="settings-subhead">{t('settingsData')}</h4>
           {quota && (

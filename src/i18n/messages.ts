@@ -11,6 +11,7 @@ export const messages = {
     contentSelectLesson: 'Choose a lesson',
     contentEditorHint: 'Pick a lesson on the left to edit its content',
     contentEdited: 'Edited',
+    contentHideLesson: 'Hide this lesson',
     'contentKind.drill': 'Key drill',
     'contentKind.words': 'Words',
     'contentKind.prose': 'Prose',
@@ -164,6 +165,12 @@ export const messages = {
     strictShift: 'Strict Shift hints',
     showContentEditor: 'Show content editor',
     showContentEditorHint: 'Adds the content editor to the main menu',
+    allowHidingLessons: 'Allow hiding lessons',
+    allowHidingLessonsHint:
+      'Adds hide/show checkboxes to the content editor lesson list',
+    showOnlyHiddenLessons: 'Show only hidden lessons',
+    showOnlyHiddenLessonsHint:
+      'Inverts the lesson list: only hidden lessons appear in the app',
     installApp: 'Install app',
     offline: 'Offline',
     offlineReady: 'Available offline',
@@ -259,6 +266,7 @@ export const messages = {
     contentSelectLesson: 'Выберите урок',
     contentEditorHint: 'Выберите урок слева, чтобы изменить его содержимое',
     contentEdited: 'Изменён',
+    contentHideLesson: 'Скрыть этот урок',
     'contentKind.drill': 'Клавиатурное упражнение',
     'contentKind.words': 'Слова',
     'contentKind.prose': 'Предложения',
@@ -414,6 +422,12 @@ export const messages = {
     strictShift: 'Подсказки Shift',
     showContentEditor: 'Показывать редактор контента',
     showContentEditorHint: 'Добавляет редактор контента в главное меню',
+    allowHidingLessons: 'Разрешить скрывать уроки',
+    allowHidingLessonsHint:
+      'Добавляет флажки скрытия в список уроков редактора контента',
+    showOnlyHiddenLessons: 'Показывать только скрытые уроки',
+    showOnlyHiddenLessonsHint:
+      'Инвертирует список уроков: в приложении видны только скрытые уроки',
     installApp: 'Установить приложение',
     offline: 'Не в сети',
     offlineReady: 'Доступно без сети',

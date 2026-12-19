@@ -40,16 +40,28 @@ export function getLesson(id: string): LessonProvider | undefined {
   return providers.get(id)
 }
 
+/**
+ * A lesson is unlocked when every prerequisite is completed or is not part of
+ * the effective lesson list (a lesson the app does not show never blocks).
+ */
 export function isUnlocked(
   meta: LessonMeta,
   completedIds: ReadonlySet<string>,
+  lessonIds?: ReadonlySet<string>,
 ): boolean {
-  return (meta.requires ?? []).every((id) => completedIds.has(id))
+  return (meta.requires ?? []).every(
+    (id) => completedIds.has(id) || lessonIds?.has(id) === false,
+  )
 }
 
-/** The following lesson in the same language, or `undefined` at the end. */
-export function nextLesson(meta: LessonMeta): LessonMeta | undefined {
-  const lessons = lessonsFor(meta.language)
+/**
+ * The following lesson in the given list, or `undefined` at the end.
+ * Defaults to every lesson in the same language.
+ */
+export function nextLesson(
+  meta: LessonMeta,
+  lessons: readonly LessonMeta[] = lessonsFor(meta.language),
+): LessonMeta | undefined {
   const index = lessons.findIndex((candidate) => candidate.id === meta.id)
   return index >= 0 ? lessons[index + 1] : undefined
 }

@@ -28,7 +28,13 @@ describe('ContentScreen', () => {
     container.remove()
   })
 
-  async function render(): Promise<void> {
+  async function render(
+    props: {
+      enabled?: boolean
+      hiddenIds?: ReadonlySet<string>
+      onToggleHidden?: (id: string, hidden: boolean) => void
+    } = {},
+  ): Promise<void> {
     await act(async () => {
       root.render(
         <ContentScreen
@@ -38,6 +44,9 @@ describe('ContentScreen', () => {
           version={0}
           onChange={vi.fn<() => void>()}
           notify={vi.fn<(message: string) => void>()}
+          enabled={props.enabled ?? false}
+          hiddenIds={props.hiddenIds ?? new Set()}
+          onToggleHidden={props.onToggleHidden ?? vi.fn()}
         />,
       )
     })
@@ -116,5 +125,40 @@ describe('ContentScreen', () => {
 
     expect(container.querySelector('.content-edited')).toBeNull()
     expect(container.querySelector('.content-lesson-row')).not.toBeNull()
+  })
+
+  it('hides the visibility UI unless hiding is allowed', async () => {
+    await render({ enabled: false })
+
+    expect(container.querySelector('.content-lesson-hidden')).toBeNull()
+  })
+
+  it('toggles a lesson hidden state from its checkbox', async () => {
+    const onToggleHidden = vi.fn<(id: string, hidden: boolean) => void>()
+    await render({ enabled: true, onToggleHidden })
+
+    const firstRow = container.querySelector('.content-lesson-row')
+    const checkbox = firstRow?.querySelector<HTMLInputElement>(
+      '.content-lesson-hidden input',
+    )
+    expect(checkbox).not.toBeNull()
+    expect(checkbox?.checked).toBe(false)
+
+    await act(async () => {
+      checkbox?.click()
+    })
+
+    expect(onToggleHidden).toHaveBeenCalledTimes(1)
+    expect(onToggleHidden).toHaveBeenCalledWith(expect.any(String), true)
+  })
+
+  it('shows an eye icon on the hide checkbox that reflects hidden state', async () => {
+    await render({ enabled: true, hiddenIds: new Set(['en-home-left']) })
+
+    const rows = [...container.querySelectorAll('.content-lesson-row')]
+    const hiddenEye = rows[0]?.querySelector('.content-eye')
+    const shownEye = rows[1]?.querySelector('.content-eye')
+    expect(hiddenEye?.textContent).toBe('🚫')
+    expect(shownEye?.textContent).toBe('👁')
   })
 })

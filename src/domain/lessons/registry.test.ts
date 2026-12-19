@@ -70,6 +70,19 @@ describe('registry', () => {
     expect(isUnlocked(second, new Set([first.id]))).toBe(true)
   })
 
+  it('treats prerequisites missing from the lesson list as satisfied', () => {
+    const first = allLessons()[0]
+    const second = allLessons()[1]
+    if (!first || !second) {
+      throw new Error('missing lesson in unlock check')
+    }
+    // `first` is not part of the effective list, so it never blocks `second`.
+    expect(isUnlocked(second, new Set(), new Set([second.id]))).toBe(true)
+    expect(isUnlocked(second, new Set(), new Set([first.id, second.id]))).toBe(
+      false,
+    )
+  })
+
   it('accepts a synthetic layout and a new provider without core changes', () => {
     const syntheticLayout: Layout = {
       id: 'us-qwerty',
@@ -139,5 +152,18 @@ describe('registry', () => {
     }
     expect(nextLesson(lastEn)).toBeUndefined()
     expect(nextLesson(lastEn)?.language).not.toBe('ru')
+  })
+
+  it('resolves the next lesson within a given list', () => {
+    const metas = lessonsFor('en')
+    const first = metas[0]
+    const second = metas[1]
+    const third = metas[2]
+    if (!first || !second || !third) {
+      throw new Error('missing lessons in nextLesson check')
+    }
+    // `second` is absent from the list, so `first` advances to `third`.
+    expect(nextLesson(first, [first, third])?.id).toBe(third.id)
+    expect(nextLesson(third, [first, third])).toBeUndefined()
   })
 })

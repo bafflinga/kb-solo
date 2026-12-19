@@ -657,4 +657,116 @@ describe('AppShell', () => {
 
     vi.useRealTimers()
   })
+
+  it('hides a hidden lesson from the menu', async () => {
+    localStorage.setItem(
+      'kb-solo.lessonVisibility',
+      JSON.stringify({ enabled: true, hidden: ['en-home-left'] }),
+    )
+
+    await renderApp()
+
+    const titles = [
+      ...container.querySelectorAll<HTMLButtonElement>('.lesson-button'),
+    ].map((button) => button.textContent)
+    expect(
+      titles.some((title) => title?.includes('Home row: left hand')),
+    ).toBe(false)
+    expect(
+      titles.some((title) => title?.includes('Home row: right hand')),
+    ).toBe(true)
+  })
+
+  it('redirects a hidden lesson route back to the menu', async () => {
+    localStorage.setItem(
+      'kb-solo.lessonVisibility',
+      JSON.stringify({ enabled: true, hidden: ['en-home-left'] }),
+    )
+    window.location.hash = '#/lesson/en-home-left'
+
+    await renderApp()
+
+    expect(container.querySelector('.play-screen')).toBeNull()
+    expect(window.location.hash).toBe('#/')
+  })
+
+  it('excludes hidden lessons from stats', async () => {
+    localStorage.setItem(
+      'kb-solo.lessonVisibility',
+      JSON.stringify({ enabled: true, hidden: ['en-home-left'] }),
+    )
+    localStorage.setItem(
+      'kb-solo.progress.off.en-home-left',
+      JSON.stringify({
+        lessonId: 'en-home-left',
+        paceLevel: 'off',
+        bestNetWpm: 40,
+        bestAccuracy: 0.98,
+        stars: 3,
+        attempts: 2,
+        completedAt: 1,
+      }),
+    )
+    localStorage.setItem(
+      'kb-solo.progress.off.en-home-right',
+      JSON.stringify({
+        lessonId: 'en-home-right',
+        paceLevel: 'off',
+        bestNetWpm: 30,
+        bestAccuracy: 0.9,
+        stars: 2,
+        attempts: 1,
+        completedAt: 2,
+      }),
+    )
+    window.location.hash = '#/stats'
+
+    await renderApp()
+
+    expect(container.querySelector('.stats-screen')).not.toBeNull()
+    const rows = [...container.querySelectorAll('.stats-row')].map(
+      (row) => row.textContent,
+    )
+    expect(rows.some((row) => row?.includes('Home row: left hand'))).toBe(false)
+    expect(rows.some((row) => row?.includes('Home row: right hand'))).toBe(true)
+  })
+
+  it('shows hidden lessons again when hiding is disabled', async () => {
+    localStorage.setItem(
+      'kb-solo.lessonVisibility',
+      JSON.stringify({ enabled: false, hidden: ['en-home-left'] }),
+    )
+
+    await renderApp()
+
+    const titles = [
+      ...container.querySelectorAll<HTMLButtonElement>('.lesson-button'),
+    ].map((button) => button.textContent)
+    expect(
+      titles.some((title) => title?.includes('Home row: left hand')),
+    ).toBe(true)
+  })
+
+  it('shows only hidden lessons when the list is inverted', async () => {
+    localStorage.setItem(
+      'kb-solo.lessonVisibility',
+      JSON.stringify({
+        enabled: true,
+        inverted: true,
+        hidden: ['en-home-left'],
+      }),
+    )
+
+    await renderApp()
+
+    const titles = [
+      ...container.querySelectorAll<HTMLButtonElement>('.lesson-button'),
+    ].map((button) => button.textContent)
+    expect(
+      titles.some((title) => title?.includes('Home row: left hand')),
+    ).toBe(true)
+    expect(
+      titles.some((title) => title?.includes('Home row: right hand')),
+    ).toBe(false)
+  })
 })

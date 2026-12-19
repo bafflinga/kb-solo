@@ -21,10 +21,16 @@ export function StatsScreen({
   paceLevel = 'off',
 }: StatsScreenProps) {
   const { t, n } = useI18n()
-  const scored = progress.filter((item) => item.completedAt !== undefined)
+  const lessonIds = new Set(lessons.map((meta) => meta.id))
+  const visibleProgress = progress.filter((item) =>
+    lessonIds.has(item.lessonId),
+  )
+  const scored = visibleProgress.filter(
+    (item) => item.completedAt !== undefined,
+  )
   const records = new Map(scored.map((item) => [item.lessonId, item]))
   const completed = scored.length
-  const attempts = progress.reduce((sum, item) => sum + item.attempts, 0)
+  const attempts = visibleProgress.reduce((sum, item) => sum + item.attempts, 0)
   const bestWpm = scored.reduce(
     (max, item) => Math.max(max, item.bestNetWpm),
     0,
@@ -41,7 +47,7 @@ export function StatsScreen({
     [],
   )
 
-  if (progress.length === 0) {
+  if (visibleProgress.length === 0) {
     return (
       <section className="panel stats-screen">
         <h2>{t('stats')}</h2>
