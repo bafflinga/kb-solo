@@ -13,13 +13,21 @@ export function LanguageSwitcher({
   label,
 }: LanguageSwitcherProps) {
   return (
-    <div className="language-switcher" role="group" aria-label={label}>
+    <div
+      className="language-switcher flex gap-1"
+      role="group"
+      aria-label={label}
+    >
       {LOCALES.map((value) => (
         <button
           key={value}
           type="button"
           aria-pressed={value === locale}
-          className={value === locale ? 'chip active' : 'chip'}
+          className={
+            value === locale
+              ? 'chip active cursor-pointer rounded-full border border-accent bg-accent px-[0.6rem] py-[0.25rem] text-base'
+              : 'chip cursor-pointer rounded-full border border-line bg-transparent px-[0.6rem] py-[0.25rem] text-inherit'
+          }
           onClick={(event) => {
             event.currentTarget.blur()
             onChange(value)

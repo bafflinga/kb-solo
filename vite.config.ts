@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
+import tailwindcss from '@tailwindcss/vite'
 import { VitePWA } from 'vite-plugin-pwa'
 
 // Repo name -> deploy path. GITHUB_REPOSITORY is set automatically in CI.
@@ -20,6 +21,7 @@ export default defineConfig({
   base,
   plugins: [
     react(),
+    tailwindcss(),
     {
       name: 'versioned-favicon',
       transformIndexHtml: {

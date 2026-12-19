@@ -1,17 +1,14 @@
 // @vitest-environment jsdom
 import { act } from 'react'
-import { createRoot } from 'react-dom/client'
-import type { Root } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import type { ErrorMode, EngineState } from '../../domain/engine'
 import { createInitialState, engineReducer } from '../../domain/engine'
 import { cueFromText, lineCues } from '../../domain/cues'
 import { getLayout } from '../../domain/layout'
 import type { Cue } from '../../domain/types'
+import { createTestRoot, destroyTestRoot } from '../../test/render'
+import type { TestRoot } from '../../test/render'
 import { TypingArea } from './TypingArea'
-
-const scope = globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }
-scope.IS_REACT_ACT_ENVIRONMENT = true
 
 const layout = getLayout('us-qwerty')
 
@@ -43,19 +40,14 @@ function wordCuesFor(...words: string[]): Cue[] {
 
 describe('TypingArea', () => {
   let container: HTMLDivElement
-  let root: Root
+  let root: TestRoot['root']
 
   beforeEach(() => {
-    container = document.createElement('div')
-    document.body.appendChild(container)
-    root = createRoot(container)
+    ;({ container, root } = createTestRoot())
   })
 
   afterEach(() => {
-    act(() => {
-      root.unmount()
-    })
-    container.remove()
+    destroyTestRoot({ container, root })
   })
 
   async function render(

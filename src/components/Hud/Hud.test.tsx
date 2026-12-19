@@ -1,7 +1,5 @@
 // @vitest-environment jsdom
 import { act } from 'react'
-import { createRoot } from 'react-dom/client'
-import type { Root } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { cueFromText } from '../../domain/cues'
 import type { EngineState } from '../../domain/engine'
@@ -11,10 +9,9 @@ import {
   scoreFor,
 } from '../../domain/engine'
 import { getLayout } from '../../domain/layout'
+import { createTestRoot, destroyTestRoot } from '../../test/render'
+import type { TestRoot } from '../../test/render'
 import { Hud } from './Hud'
-
-const scope = globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }
-scope.IS_REACT_ACT_ENVIRONMENT = true
 
 const layout = getLayout('us-qwerty')
 
@@ -42,19 +39,14 @@ function press(state: EngineState, code: string, char: string): EngineState {
 
 describe('Hud', () => {
   let container: HTMLDivElement
-  let root: Root
+  let root: TestRoot['root']
 
   beforeEach(() => {
-    container = document.createElement('div')
-    document.body.appendChild(container)
-    root = createRoot(container)
+    ;({ container, root } = createTestRoot())
   })
 
   afterEach(() => {
-    act(() => {
-      root.unmount()
-    })
-    container.remove()
+    destroyTestRoot({ container, root })
   })
 
   async function render(state: EngineState, liveWpm: number): Promise<void> {

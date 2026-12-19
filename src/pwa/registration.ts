@@ -1,44 +1,35 @@
 import { registerSW } from 'virtual:pwa-register'
+import { createStore } from '../domain/store'
 
 export interface PwaStatus {
   offlineReady: boolean
   needRefresh: boolean
 }
 
-let status: PwaStatus = { offlineReady: false, needRefresh: false }
+const store = createStore<PwaStatus>({
+  offlineReady: false,
+  needRefresh: false,
+})
 let updateServiceWorker: ReturnType<typeof registerSW> | null = null
-const listeners = new Set<() => void>()
-
-function emit(): void {
-  for (const listener of listeners) {
-    listener()
-  }
-}
 
 export function subscribePwa(listener: () => void): () => void {
-  listeners.add(listener)
-  return () => {
-    listeners.delete(listener)
-  }
+  return store.subscribe(listener)
 }
 
 export function getPwaStatus(): PwaStatus {
-  return status
+  return store.getState()
 }
 
 export function dismissOfflineReady(): void {
-  status = { ...status, offlineReady: false }
-  emit()
+  store.setState({ ...store.getState(), offlineReady: false })
 }
 
 export function dismissNeedRefresh(): void {
-  status = { ...status, needRefresh: false }
-  emit()
+  store.setState({ ...store.getState(), needRefresh: false })
 }
 
 export function reloadForUpdate(): void {
-  status = { ...status, needRefresh: false }
-  emit()
+  store.setState({ ...store.getState(), needRefresh: false })
   void updateServiceWorker?.()
 }
 
@@ -46,12 +37,10 @@ export function registerServiceWorker(): void {
   updateServiceWorker = registerSW({
     immediate: true,
     onNeedRefresh() {
-      status = { ...status, needRefresh: true }
-      emit()
+      store.setState({ ...store.getState(), needRefresh: true })
     },
     onOfflineReady() {
-      status = { ...status, offlineReady: true }
-      emit()
+      store.setState({ ...store.getState(), offlineReady: true })
     },
     onRegisterError(error) {
       console.error(error)

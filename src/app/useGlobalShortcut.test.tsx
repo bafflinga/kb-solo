@@ -1,14 +1,11 @@
 // @vitest-environment jsdom
 import { act } from 'react'
-import { createRoot } from 'react-dom/client'
-import type { Root } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { createTestRoot, destroyTestRoot } from '../test/render'
+import type { TestRoot } from '../test/render'
 import { DEFAULT_SHORTCUTS } from './shortcuts'
 import type { Shortcut } from './shortcuts'
 import { useGlobalShortcut } from './useGlobalShortcut'
-
-const scope = globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }
-scope.IS_REACT_ACT_ENVIRONMENT = true
 
 interface HarnessProps {
   shortcut: Shortcut
@@ -25,21 +22,16 @@ const shortcut = DEFAULT_SHORTCUTS.start
 
 describe('useGlobalShortcut', () => {
   let container: HTMLDivElement
-  let root: Root
+  let root: TestRoot['root']
   let onTrigger: ReturnType<typeof vi.fn<() => void>>
 
   beforeEach(() => {
-    container = document.createElement('div')
-    document.body.appendChild(container)
-    root = createRoot(container)
+    ;({ container, root } = createTestRoot())
     onTrigger = vi.fn<() => void>()
   })
 
   afterEach(() => {
-    act(() => {
-      root.unmount()
-    })
-    container.remove()
+    destroyTestRoot({ container, root })
   })
 
   async function render(enabled = true, value = shortcut): Promise<void> {

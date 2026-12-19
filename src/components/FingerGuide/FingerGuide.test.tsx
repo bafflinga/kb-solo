@@ -1,32 +1,24 @@
 // @vitest-environment jsdom
 import { act } from 'react'
-import { createRoot } from 'react-dom/client'
-import type { Root } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { fingerFor, FINGER_MAP } from '../../domain/fingerMap'
 import { getLayout } from '../../domain/layout'
 import type { Finger } from '../../domain/types'
+import { createTestRoot, destroyTestRoot } from '../../test/render'
+import type { TestRoot } from '../../test/render'
 import { FingerGuide } from './FingerGuide'
 import { HAND_FINGER_IDS } from './Hand'
 
-const scope = globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }
-scope.IS_REACT_ACT_ENVIRONMENT = true
-
 describe('FingerGuide', () => {
   let container: HTMLDivElement
-  let root: Root
+  let root: TestRoot['root']
 
   beforeEach(() => {
-    container = document.createElement('div')
-    document.body.appendChild(container)
-    root = createRoot(container)
+    ;({ container, root } = createTestRoot())
   })
 
   afterEach(() => {
-    act(() => {
-      root.unmount()
-    })
-    container.remove()
+    destroyTestRoot({ container, root })
   })
 
   async function renderGuide(finger?: Finger): Promise<void> {

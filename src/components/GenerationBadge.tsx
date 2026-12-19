@@ -15,7 +15,7 @@ export function GenerationBadge({ generation }: GenerationBadgeProps) {
   const sourceKey =
     `generationSentenceSource.${generation.sentenceSource}` as MessageKey
   return (
-    <p className="generation-badge">
+    <p className="generation-badge m-0 rounded-full border border-line px-[0.6rem] py-[0.25rem] text-center text-[0.8rem] text-[#9dd1ff]">
       {t('generationBadge', { area: t(areaKey), source: t(sourceKey) })}
     </p>
   )

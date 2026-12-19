@@ -1,5 +1,6 @@
 import { allLessons, isKnownLessonId } from '../domain/lessons/registry'
 import type { LessonMeta } from '../domain/lessons/types'
+import { createStore } from '../domain/store'
 import type { ContentLanguage } from '../domain/types'
 import { safeStorage } from '../storage/safeStorage'
 import type { SafeStorage } from '../storage/safeStorage'
@@ -92,13 +93,7 @@ export function createLessonVisibilityStore(
 ): LessonVisibilityStore {
   let raw = storage.get(VISIBILITY_KEY)
   let state = parse(raw)
-  const listeners = new Set<() => void>()
-
-  function emit(): void {
-    for (const listener of listeners) {
-      listener()
-    }
-  }
+  const store = createStore<LessonVisibilityState>(state)
 
   function getState(): LessonVisibilityState {
     const current = storage.get(VISIBILITY_KEY)
@@ -113,7 +108,7 @@ export function createLessonVisibilityStore(
     state = next
     raw = serialize(next)
     storage.set(VISIBILITY_KEY, raw)
-    emit()
+    store.setState(next)
   }
 
   function lessons(language?: ContentLanguage): LessonMeta[] {
@@ -157,13 +152,6 @@ export function createLessonVisibilityStore(
     commit({ ...current, inverted })
   }
 
-  function subscribe(listener: () => void): () => void {
-    listeners.add(listener)
-    return () => {
-      listeners.delete(listener)
-    }
-  }
-
   return {
     getState,
     lessons,
@@ -171,7 +159,7 @@ export function createLessonVisibilityStore(
     setHidden,
     setEnabled,
     setInverted,
-    subscribe,
+    subscribe: store.subscribe,
   }
 }
 

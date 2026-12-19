@@ -3,8 +3,8 @@ import { createRoot } from 'react-dom/client'
 import App from './App'
 import { unlockAudio } from './audio/audio'
 import { registerServiceWorker } from './pwa/registration'
+import './styles/tailwind.css'
 import './styles/base.css'
-import './styles/app.css'
 
 function requestAudioUnlock(): void {
   window.removeEventListener('pointerdown', requestAudioUnlock, true)

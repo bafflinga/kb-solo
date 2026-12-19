@@ -1,8 +1,6 @@
 // @vitest-environment jsdom
 import { faker } from '@faker-js/faker/locale/en'
 import { act, useEffect } from 'react'
-import { createRoot } from 'react-dom/client'
-import type { Root } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { cueFromText } from '../domain/cues'
 import type { ErrorMode } from '../domain/engine'
@@ -14,11 +12,10 @@ import type {
 } from '../domain/lessons/generationAreas'
 import type { LessonMeta, LessonProvider } from '../domain/lessons/types'
 import type { Cue } from '../domain/types'
+import { createTestRoot, destroyTestRoot } from '../test/render'
+import type { TestRoot } from '../test/render'
 import { rollingWpm, useTypingSession } from './useTypingSession'
 import type { TypingSession } from './useTypingSession'
-
-const scope = globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }
-scope.IS_REACT_ACT_ENVIRONMENT = true
 
 const layout = getLayout('us-qwerty')
 
@@ -153,7 +150,7 @@ function current(): TypingSession {
 
 describe('useTypingSession', () => {
   let container: HTMLDivElement
-  let root: Root
+  let root: TestRoot['root']
   let clock: number
   const now = () => clock
 
@@ -161,18 +158,13 @@ describe('useTypingSession', () => {
     vi.useFakeTimers()
     clock = 0
     sessionRef = {}
-    container = document.createElement('div')
-    document.body.appendChild(container)
-    root = createRoot(container)
+    ;({ container, root } = createTestRoot())
   })
 
   afterEach(() => {
-    act(() => {
-      root.unmount()
-    })
+    destroyTestRoot({ container, root })
     vi.clearAllTimers()
     vi.useRealTimers()
-    container.remove()
   })
 
   async function render(

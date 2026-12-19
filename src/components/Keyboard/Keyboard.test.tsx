@@ -1,31 +1,23 @@
 // @vitest-environment jsdom
 import { act } from 'react'
-import { createRoot } from 'react-dom/client'
-import type { Root } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { getLayout } from '../../domain/layout'
+import { createTestRoot, destroyTestRoot } from '../../test/render'
+import type { TestRoot } from '../../test/render'
 import { KeyCap } from './KeyCap'
 import { Keyboard } from './Keyboard'
 import { createKeyboardController } from './keyboardController'
 
-const scope = globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }
-scope.IS_REACT_ACT_ENVIRONMENT = true
-
 describe('Keyboard', () => {
   let container: HTMLDivElement
-  let root: Root
+  let root: TestRoot['root']
 
   beforeEach(() => {
-    container = document.createElement('div')
-    document.body.appendChild(container)
-    root = createRoot(container)
+    ;({ container, root } = createTestRoot())
   })
 
   afterEach(() => {
-    act(() => {
-      root.unmount()
-    })
-    container.remove()
+    destroyTestRoot({ container, root })
   })
 
   it('renders every ANSI key with the active layout legends', async () => {

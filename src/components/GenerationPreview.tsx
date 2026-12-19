@@ -54,8 +54,8 @@ export function GenerationPreview({
     : undefined
 
   return (
-    <div className="generation-preview">
-      <div className="generation-preview-header">
+    <div className="generation-preview grid gap-2 rounded-lg border border-line bg-[#161b26] p-3 [&_p]:m-0">
+      <div className="generation-preview-header flex items-center justify-between gap-3">
         <span>{t('generationPreview')}</span>
         <button
           type="button"
@@ -69,12 +69,12 @@ export function GenerationPreview({
         </button>
       </div>
       {!result && !failed && (
-        <p className="muted">{t('generationPreviewLoading')}</p>
+        <p className="muted text-[0.875rem] text-muted">{t('generationPreviewLoading')}</p>
       )}
-      {failed && <p className="muted">{t('generationPreviewError')}</p>}
+      {failed && <p className="muted text-[0.875rem] text-muted">{t('generationPreviewError')}</p>}
       {result && (
         <>
-          <p className="muted">
+          <p className="muted text-[0.875rem] text-muted">
             {areaKey ? t(areaKey) : ''} ·{' '}
             {t(
               `generationSentenceSource.${result.sentenceSource}` as MessageKey,

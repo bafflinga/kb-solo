@@ -1,29 +1,21 @@
 // @vitest-environment jsdom
 import { act } from 'react'
-import { createRoot } from 'react-dom/client'
-import type { Root } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { createTestRoot, destroyTestRoot } from '../test/render'
+import type { TestRoot } from '../test/render'
 import { GenerationBadge } from './GenerationBadge'
-
-const scope = globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }
-scope.IS_REACT_ACT_ENVIRONMENT = true
 
 describe('GenerationBadge', () => {
   let container: HTMLDivElement
-  let root: Root
+  let root: TestRoot['root']
 
   beforeEach(() => {
     localStorage.setItem('kb-solo.settings', JSON.stringify({ locale: 'en' }))
-    container = document.createElement('div')
-    document.body.appendChild(container)
-    root = createRoot(container)
+    ;({ container, root } = createTestRoot())
   })
 
   afterEach(() => {
-    act(() => {
-      root.unmount()
-    })
-    container.remove()
+    destroyTestRoot({ container, root })
   })
 
   it('shows the resolved area and sentence source', async () => {

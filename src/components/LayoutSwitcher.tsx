@@ -1,5 +1,6 @@
 import { layoutsForLanguage } from '../domain/layout'
 import type { ContentLanguage, LayoutId } from '../domain/types'
+import { Field } from './Field'
 
 interface LayoutSwitcherProps {
   value: LayoutId
@@ -15,9 +16,9 @@ export function LayoutSwitcher({
   onChange,
 }: LayoutSwitcherProps) {
   return (
-    <label className="field">
-      <span>{label}</span>
+    <Field label={label}>
       <select
+        className="select-control"
         value={value}
         onChange={(event) => onChange(event.target.value as LayoutId)}
       >
@@ -27,6 +28,6 @@ export function LayoutSwitcher({
           </option>
         ))}
       </select>
-    </label>
+    </Field>
   )
 }

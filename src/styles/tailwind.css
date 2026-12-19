@@ -1,0 +1,91 @@
+@import 'tailwindcss';
+
+/*
+ * Design tokens migrated from the hand-written CSS (base.css / app.css).
+ * Exposed as Tailwind theme values so utilities match the existing look:
+ *   bg-base / bg-panel / bg-input, text-fg / text-muted / text-accent,
+ *   border-line / border-soft, text-warn / text-danger / text-stars, ...
+ */
+@theme {
+  --font-mono:
+    ui-monospace, 'SF Mono', 'JetBrains Mono', 'Cascadia Mono',
+    'DejaVu Sans Mono', 'Liberation Mono', monospace;
+
+  --color-base: #111318;
+  --color-panel: #171b22;
+  --color-input: #1b1f27;
+  --color-elevated: #202733;
+
+  --color-fg: #e8e9ee;
+  --color-muted: #9aa0ad;
+  --color-subtle: #c7ccd6;
+
+  --color-line: #3a3f4c;
+  --color-soft: #2f3542;
+  --color-hairline: #2a2e38;
+
+  --color-accent: #7cc4ff;
+  --color-accent-strong: #a5d8ff;
+  --color-teal: #3fbfa8;
+
+  --color-warn: #f5a04c;
+  --color-warn-fg: #f5c77a;
+  --color-danger: #ff9a9a;
+  --color-danger-line: #7a3b3b;
+  --color-stars: #f1c40f;
+}
+
+/*
+ * Component recipes: genuinely repeated, non-semantic utility clusters.
+ * Rule for utilities vs. a semantic class: use a utility in markup for
+ * one-off styling; extract here only when the SAME cluster repeats across
+ * components (or is too long to read inline). Semantic classes that tests
+ * query stay on the element as hooks and are NOT redefined here.
+ */
+@utility nav-item {
+  @apply cursor-pointer border-0 bg-transparent px-2 py-[0.35rem] no-underline hover:text-fg hover:underline;
+}
+
+@utility stat-label {
+  @apply text-[0.72rem] uppercase tracking-[0.05em] text-muted;
+}
+
+@utility stat-value {
+  @apply m-0 text-[1.15rem] tabular-nums;
+}
+
+@utility stat-cell {
+  @apply grid gap-[0.15rem];
+}
+
+@utility select-control {
+  @apply rounded-[4px] border border-line bg-input p-[0.4rem] text-inherit;
+}
+
+@utility muted {
+  @apply text-[0.875rem] text-muted;
+}
+
+@utility content-list {
+  @apply m-0 grid list-none gap-2 p-0;
+}
+
+@utility content-actions-row {
+  @apply flex flex-wrap gap-2;
+}
+
+@utility content-error {
+  @apply m-0 text-danger;
+}
+
+@utility content-edited {
+  @apply text-[0.8rem] text-warn-fg;
+}
+
+@utility content-select-all-row {
+  @apply flex justify-start;
+}
+
+@utility content-dialog-column {
+  @apply grid min-w-0 gap-3;
+}
