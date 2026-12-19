@@ -1,6 +1,7 @@
 import type { Faker } from '@faker-js/faker'
 import {
   Suspense,
+  lazy,
   useCallback,
   useEffect,
   useMemo,
@@ -36,22 +37,43 @@ import {
   saveProgress,
 } from '../storage/progress'
 import type { LessonResult } from '../storage/progress'
-import { Keyboard } from './Keyboard/Keyboard'
-import { createKeyboardController } from './Keyboard/keyboardController'
-import { ContentScreen } from './ContentScreen'
+import { ContentErrorBoundary } from './ContentErrorBoundary'
 import { ContentToast } from './ContentToast'
 import type { ToastMessage } from './ContentToast'
+import { Keyboard } from './Keyboard/Keyboard'
+import { createKeyboardController } from './Keyboard/keyboardController'
 import { LanguageSwitcher } from './LanguageSwitcher'
-import { ContentErrorBoundary, LessonGate } from './LessonGate'
 import { LessonPicker } from './LessonPicker'
 import PwaUpdatePrompt from './PwaUpdatePrompt'
-import { SettingsPanel } from './SettingsPanel'
-import { StatsScreen } from './StatsScreen'
+
+const ContentScreen = lazy(() =>
+  import('./ContentScreen').then((module) => ({
+    default: module.ContentScreen,
+  })),
+)
+const LessonGate = lazy(() =>
+  import('./LessonGate').then((module) => ({ default: module.LessonGate })),
+)
+const SettingsPanel = lazy(() =>
+  import('./SettingsPanel').then((module) => ({
+    default: module.SettingsPanel,
+  })),
+)
+const StatsScreen = lazy(() =>
+  import('./StatsScreen').then((module) => ({ default: module.StatsScreen })),
+)
 
 export default function AppShell() {
   const i18n = useI18n()
   const { t, locale, setLocale } = i18n
   const route = useHashRoute()
+
+  const loadingPanel = (title: string) => (
+    <section className="panel">
+      <h2>{title}</h2>
+      <p>{t('loadingContent')}</p>
+    </section>
+  )
   const [settings, setSettings] = useState<AppSettings>(() => loadSettings())
   const [settingsKey, setSettingsKey] = useState<string | null>(null)
   const [, setProgressVersion] = useState(0)
@@ -312,23 +334,27 @@ export default function AppShell() {
 
         <main id="main" className="app-main">
           {route.screen === 'content' && (
-            <ContentScreen
-              key={settings.contentLanguage}
-              language={settings.contentLanguage}
-              layoutId={settings.layoutId}
-              onLayoutChange={(next) => patch({ layoutId: next })}
-              version={contentVersion}
-              onChange={handleContentChange}
-              notify={notify}
-            />
+            <Suspense fallback={loadingPanel(t('contentEditor'))}>
+              <ContentScreen
+                key={settings.contentLanguage}
+                language={settings.contentLanguage}
+                layoutId={settings.layoutId}
+                onLayoutChange={(next) => patch({ layoutId: next })}
+                version={contentVersion}
+                onChange={handleContentChange}
+                notify={notify}
+              />
+            </Suspense>
           )}
 
           {route.screen === 'stats' && (
-            <StatsScreen
-              progress={progress}
-              lessons={allLessons()}
-              paceLevel={settings.paceLevel}
-            />
+            <Suspense fallback={loadingPanel(t('stats'))}>
+              <StatsScreen
+                progress={progress}
+                lessons={allLessons()}
+                paceLevel={settings.paceLevel}
+              />
+            </Suspense>
           )}
 
           {route.screen === 'lesson' &&
@@ -450,12 +476,16 @@ export default function AppShell() {
         >
           ×
         </button>
-        <SettingsPanel
-          settings={settings}
-          onPatch={patch}
-          onClearProgress={clear}
-          i18n={i18n}
-        />
+        {settingsOpen && (
+          <Suspense fallback={loadingPanel(t('settings'))}>
+            <SettingsPanel
+              settings={settings}
+              onPatch={patch}
+              onClearProgress={clear}
+              i18n={i18n}
+            />
+          </Suspense>
+        )}
       </aside>
       <PwaUpdatePrompt />
       <ContentToast message={toast} onDismiss={dismissToast} />

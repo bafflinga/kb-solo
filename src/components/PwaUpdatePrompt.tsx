@@ -1,23 +1,26 @@
-import { useRegisterSW } from 'virtual:pwa-register/react'
+import { useSyncExternalStore } from 'react'
+import {
+  dismissNeedRefresh,
+  dismissOfflineReady,
+  getPwaStatus,
+  reloadForUpdate,
+  subscribePwa,
+} from '../pwa/registration'
 import PwaUpdatePromptView from './PwaUpdatePromptView'
 
 export default function PwaUpdatePrompt() {
-  const {
-    needRefresh: [needRefresh, setNeedRefresh],
-    offlineReady: [offlineReady, setOfflineReady],
-    updateServiceWorker,
-  } = useRegisterSW({ immediate: true })
+  const { needRefresh, offlineReady } = useSyncExternalStore(
+    subscribePwa,
+    getPwaStatus,
+  )
 
   return (
     <PwaUpdatePromptView
       needRefresh={needRefresh}
       offlineReady={offlineReady}
-      onReload={() => {
-        setNeedRefresh(false)
-        void updateServiceWorker()
-      }}
-      onDismissUpdate={() => setNeedRefresh(false)}
-      onDismissOffline={() => setOfflineReady(false)}
+      onReload={reloadForUpdate}
+      onDismissUpdate={dismissNeedRefresh}
+      onDismissOffline={dismissOfflineReady}
     />
   )
 }

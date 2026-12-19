@@ -28,6 +28,11 @@ vi.mock('../domain/lessons/fakerGenerator', () => ({
   }),
 }))
 
+await import('./ContentScreen')
+await import('./LessonGate')
+await import('./SettingsPanel')
+await import('./StatsScreen')
+
 const scope = globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }
 scope.IS_REACT_ACT_ENVIRONMENT = true
 
@@ -74,10 +79,29 @@ describe('AppShell', () => {
     vi.useRealTimers()
   })
 
-  it('shows content cache status as a transient toast instead of a header label', async () => {
+  async function renderApp(): Promise<void> {
     await act(async () => {
       root.render(<AppShell />)
     })
+    await act(async () => {
+      await Promise.resolve()
+    })
+  }
+
+  async function openSettings(): Promise<void> {
+    const button = [...container.querySelectorAll('button')].find(
+      (element) => element.textContent === 'Settings',
+    )
+    await act(async () => {
+      button?.click()
+    })
+    await act(async () => {
+      await Promise.resolve()
+    })
+  }
+
+  it('shows content cache status as a transient toast instead of a header label', async () => {
+    await renderApp()
 
     expect(container.querySelector('.content-status')).toBeNull()
     expect(container.querySelector('.content-toast')?.textContent).toContain(
@@ -96,9 +120,7 @@ describe('AppShell', () => {
       JSON.stringify({ showContentEditor: true }),
     )
 
-    await act(async () => {
-      root.render(<AppShell />)
-    })
+    await renderApp()
 
     expect(
       [...container.querySelectorAll('.app-nav a')].some(
@@ -108,9 +130,7 @@ describe('AppShell', () => {
   })
 
   it('renders the menu with the keyboard board', async () => {
-    await act(async () => {
-      root.render(<AppShell />)
-    })
+    await renderApp()
 
     expect(container.textContent).toContain('KB Solo')
     expect(container.querySelectorAll('.keycap')).toHaveLength(54)
@@ -120,9 +140,7 @@ describe('AppShell', () => {
   })
 
   it('previews the used keys on lesson hover and clears them on leave', async () => {
-    await act(async () => {
-      root.render(<AppShell />)
-    })
+    await renderApp()
 
     const button =
       container.querySelectorAll<HTMLButtonElement>('.lesson-button')[0]
@@ -149,9 +167,7 @@ describe('AppShell', () => {
   })
 
   it('previews keys for locked lessons too', async () => {
-    await act(async () => {
-      root.render(<AppShell />)
-    })
+    await renderApp()
 
     const button =
       container.querySelectorAll<HTMLButtonElement>('.lesson-button')[1]
@@ -173,9 +189,7 @@ describe('AppShell', () => {
   })
 
   it('previews Russian word keys on lesson hover', async () => {
-    await act(async () => {
-      root.render(<AppShell />)
-    })
+    await renderApp()
     await choose(container, 'ru')
 
     const button = [
@@ -192,9 +206,8 @@ describe('AppShell', () => {
   })
 
   it('syncs the sound setting to the audio engine', async () => {
-    await act(async () => {
-      root.render(<AppShell />)
-    })
+    await renderApp()
+    await openSettings()
 
     expect(vi.mocked(setMuted)).toHaveBeenCalledWith(false)
 
@@ -216,9 +229,8 @@ describe('AppShell', () => {
       JSON.stringify({ generatedContent: true, randomTemplates: true }),
     )
 
-    await act(async () => {
-      root.render(<AppShell />)
-    })
+    await renderApp()
+    await openSettings()
 
     const checkbox = (label: string) =>
       [
@@ -231,9 +243,7 @@ describe('AppShell', () => {
   })
 
   it('switches the interface language and persists it', async () => {
-    await act(async () => {
-      root.render(<AppShell />)
-    })
+    await renderApp()
 
     const russian = [...container.querySelectorAll('button')].find(
       (button) => button.textContent === 'RU',
@@ -250,9 +260,7 @@ describe('AppShell', () => {
   })
 
   it('re-renders every screen immediately when the UI language changes', async () => {
-    await act(async () => {
-      root.render(<AppShell />)
-    })
+    await renderApp()
 
     // 'Select a lesson to start' is rendered by LessonPicker's own useI18n.
     expect(container.textContent).toContain('Select a lesson to start')
@@ -269,9 +277,8 @@ describe('AppShell', () => {
   })
 
   it('switches to the Mac ANSI Russian layout and persists it', async () => {
-    await act(async () => {
-      root.render(<AppShell />)
-    })
+    await renderApp()
+    await openSettings()
 
     await choose(container, 'ru')
     await choose(container, 'ru-jcuken-mac')
@@ -289,9 +296,8 @@ describe('AppShell', () => {
   })
 
   it('switches to the Mac ISO Russian layout and persists it', async () => {
-    await act(async () => {
-      root.render(<AppShell />)
-    })
+    await renderApp()
+    await openSettings()
 
     await choose(container, 'ru')
     await choose(container, 'ru-jcuken-mac-iso')
@@ -315,9 +321,8 @@ describe('AppShell', () => {
   })
 
   it('keeps the keyboard profile when switching content language', async () => {
-    await act(async () => {
-      root.render(<AppShell />)
-    })
+    await renderApp()
+    await openSettings()
 
     await choose(container, 'us-qwerty-mac-iso')
     expect(container.querySelectorAll('.keycap')).toHaveLength(55)
@@ -343,9 +348,7 @@ describe('AppShell', () => {
     )
     window.location.hash = '#/lesson/ru-pinky-home-bottom'
 
-    await act(async () => {
-      root.render(<AppShell />)
-    })
+    await renderApp()
 
     expect(
       container.querySelector('[data-code="Backslash"]')?.textContent,
@@ -373,9 +376,7 @@ describe('AppShell', () => {
     )
     window.location.hash = '#/lesson/ru-pinky-home-bottom'
 
-    await act(async () => {
-      root.render(<AppShell />)
-    })
+    await renderApp()
 
     expect(
       container
@@ -400,9 +401,7 @@ describe('AppShell', () => {
     )
     window.location.hash = '#/lesson/ru-home-right'
 
-    await act(async () => {
-      root.render(<AppShell />)
-    })
+    await renderApp()
 
     const focused = (code: string) =>
       container
@@ -429,9 +428,7 @@ describe('AppShell', () => {
     )
     window.location.hash = '#/lesson/ru-pinky-home-bottom'
 
-    await act(async () => {
-      root.render(<AppShell />)
-    })
+    await renderApp()
 
     expect(container.querySelectorAll('.keycap')).toHaveLength(55)
     expect(
@@ -470,9 +467,7 @@ describe('AppShell', () => {
     )
     window.location.hash = '#/lesson/ru-pinky-top'
 
-    await act(async () => {
-      root.render(<AppShell />)
-    })
+    await renderApp()
 
     const focused = (code: string) =>
       container
@@ -498,9 +493,7 @@ describe('AppShell', () => {
     )
     window.location.hash = '#/lesson/ru-pinky-home-bottom'
 
-    await act(async () => {
-      root.render(<AppShell />)
-    })
+    await renderApp()
 
     expect(container.querySelector('.play-screen')).not.toBeNull()
 
@@ -509,9 +502,7 @@ describe('AppShell', () => {
     )
     expect(settingsButton).toBeDefined()
 
-    await act(async () => {
-      settingsButton?.click()
-    })
+    await openSettings()
 
     expect(
       container.querySelector('.settings-drawer')?.getAttribute('data-open'),
@@ -556,9 +547,7 @@ describe('AppShell', () => {
     )
     window.location.hash = '#/'
 
-    await act(async () => {
-      root.render(<AppShell />)
-    })
+    await renderApp()
 
     const buttons = [
       ...container.querySelectorAll<HTMLButtonElement>('.lesson-button'),
@@ -597,9 +586,7 @@ describe('AppShell', () => {
     )
     window.location.hash = '#/stats'
 
-    await act(async () => {
-      root.render(<AppShell />)
-    })
+    await renderApp()
 
     expect(container.textContent).toContain('1 lesson completed')
     expect(container.textContent).toContain('Home row: left hand')
@@ -619,9 +606,7 @@ describe('AppShell', () => {
     )
     window.location.hash = '#/lesson/en-home-left'
 
-    await act(async () => {
-      root.render(<AppShell />)
-    })
+    await renderApp()
 
     const play = [...container.querySelectorAll('button')].find(
       (button) => button.textContent === 'Play',

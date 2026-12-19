@@ -34,6 +34,7 @@ export default defineConfig({
     },
     VitePWA({
       registerType: 'prompt',
+      injectRegister: false,
       includeAssets: [
         'favicon.svg',
         'icon-192.png',
