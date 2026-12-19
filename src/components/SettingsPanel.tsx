@@ -499,6 +499,19 @@ export function SettingsPanel({
           {settings.showContentEditor && (
             <p className="muted">{t('showContentEditorHint')}</p>
           )}
+          <label className="field checkbox">
+            <input
+              type="checkbox"
+              checked={settings.unlockAllLessons}
+              onChange={(event) =>
+                onPatch({ unlockAllLessons: event.target.checked })
+              }
+            />
+            <span>{t('unlockAllLessons')}</span>
+          </label>
+          {settings.unlockAllLessons && (
+            <p className="muted">{t('unlockAllLessonsHint')}</p>
+          )}
           {settings.showContentEditor && (
             <div className="padded">
               <label className="field checkbox">

@@ -481,6 +481,7 @@ export default function AppShell() {
                 progress={progress}
                 completedIds={completedIds}
                 lessonIds={shownIds}
+                unlockAll={settings.unlockAllLessons}
                 onSelect={(id) =>
                   navigate(`#/lesson/${encodeURIComponent(id)}`)
                 }

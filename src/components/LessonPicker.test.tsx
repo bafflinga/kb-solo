@@ -57,6 +57,8 @@ describe('LessonPicker', () => {
   async function render(
     options: {
       completedIds?: ReadonlySet<string>
+      lessonIds?: ReadonlySet<string>
+      unlockAll?: boolean
       onSelect?: (id: string) => void
       onHover?: (id: string | null) => void
     } = {},
@@ -68,6 +70,8 @@ describe('LessonPicker', () => {
           language="en"
           progress={[record]}
           completedIds={options.completedIds ?? new Set()}
+          lessonIds={options.lessonIds}
+          unlockAll={options.unlockAll}
           onSelect={options.onSelect ?? (() => {})}
           onHover={options.onHover}
         />,
@@ -99,6 +103,54 @@ describe('LessonPicker', () => {
     const buttons = [...container.querySelectorAll('button')]
     expect(buttons[0]?.getAttribute('aria-disabled')).toBeNull()
     expect(buttons[1]?.getAttribute('aria-disabled')).toBe('true')
+  })
+
+  it('unlocks every lesson when unlockAll is set', async () => {
+    await render({ unlockAll: true })
+
+    const buttons = [...container.querySelectorAll('button')]
+    expect(buttons[0]?.getAttribute('aria-disabled')).toBeNull()
+    expect(buttons[1]?.getAttribute('aria-disabled')).toBeNull()
+  })
+
+  it('selects a locked lesson when unlockAll is set', async () => {
+    const onSelect = vi.fn()
+    await render({ unlockAll: true, onSelect })
+
+    const buttons = [...container.querySelectorAll('button')]
+    await act(async () => {
+      buttons[1]?.click()
+    })
+
+    expect(onSelect).toHaveBeenCalledWith('en-home-right')
+  })
+
+  it('unlocks a lesson whose prerequisite is hidden from the list', async () => {
+    // Inverted/hidden mode: only `en-home-right` is shown, so its hidden
+    // prerequisite never blocks it — even with unlockAll off.
+    await render({ lessonIds: new Set(['en-home-right']) })
+
+    const buttons = [...container.querySelectorAll('button')]
+    expect(buttons[1]?.getAttribute('aria-disabled')).toBeNull()
+  })
+
+  it('keeps every shown lesson playable in inverted mode with unlockAll', async () => {
+    // Inverted mode shows only hidden lessons; unlockAll makes them all
+    // clickable regardless of their (visible) prerequisites.
+    const onSelect = vi.fn()
+    await render({
+      lessonIds: new Set(['en-home-right']),
+      unlockAll: true,
+      onSelect,
+    })
+
+    const buttons = [...container.querySelectorAll('button')]
+    expect(buttons[1]?.getAttribute('aria-disabled')).toBeNull()
+
+    await act(async () => {
+      buttons[1]?.click()
+    })
+    expect(onSelect).toHaveBeenCalledWith('en-home-right')
   })
 
   it('forwards hover callbacks from cards, including locked ones', async () => {

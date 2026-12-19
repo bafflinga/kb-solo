@@ -82,6 +82,40 @@ describe('settings showContentEditor', () => {
   })
 })
 
+describe('settings unlockAllLessons', () => {
+  it('defaults to off, including for older saved settings', () => {
+    expect(DEFAULT_SETTINGS.unlockAllLessons).toBe(false)
+    expect(storeWith().store.load().unlockAllLessons).toBe(false)
+    expect(
+      storeWith(JSON.stringify({ sound: false })).store.load()
+        .unlockAllLessons,
+    ).toBe(false)
+  })
+
+  it('ignores non-boolean values and restores an explicit one', () => {
+    expect(
+      storeWith(JSON.stringify({ unlockAllLessons: 'yes' })).store.load()
+        .unlockAllLessons,
+    ).toBe(false)
+    const { store, values } = storeWith(
+      JSON.stringify({ unlockAllLessons: true }),
+    )
+    expect(store.load().unlockAllLessons).toBe(true)
+    expect(
+      JSON.parse(values.get('kb-solo.settings') ?? '{}').unlockAllLessons,
+    ).toBe(true)
+  })
+
+  it('persists an update', () => {
+    const { store, values } = storeWith()
+    const next = store.update({ unlockAllLessons: true })
+    expect(next.unlockAllLessons).toBe(true)
+    expect(
+      JSON.parse(values.get('kb-solo.settings') ?? '{}').unlockAllLessons,
+    ).toBe(true)
+  })
+})
+
 describe('settings shortcuts', () => {
   it('uses the platform defaults when nothing is stored', () => {
     const { store } = storeWith()

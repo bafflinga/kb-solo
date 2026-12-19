@@ -165,6 +165,9 @@ export const messages = {
     strictShift: 'Strict Shift hints',
     showContentEditor: 'Show content editor',
     showContentEditorHint: 'Adds the content editor to the main menu',
+    unlockAllLessons: 'Unlock all lessons',
+    unlockAllLessonsHint:
+      'Play any lesson without completing the previous ones first',
     allowHidingLessons: 'Allow hiding lessons',
     allowHidingLessonsHint:
       'Adds hide/show checkboxes to the content editor lesson list',
@@ -422,6 +425,9 @@ export const messages = {
     strictShift: 'Подсказки Shift',
     showContentEditor: 'Показывать редактор контента',
     showContentEditorHint: 'Добавляет редактор контента в главное меню',
+    unlockAllLessons: 'Открыть все уроки',
+    unlockAllLessonsHint:
+      'Играть любой урок, не завершая предыдущие',
     allowHidingLessons: 'Разрешить скрывать уроки',
     allowHidingLessonsHint:
       'Добавляет флажки скрытия в список уроков редактора контента',

@@ -33,6 +33,7 @@ export interface AppSettings {
   errorMode: ErrorMode
   strictShift: boolean
   showContentEditor: boolean
+  unlockAllLessons: boolean
   fingerOverrides: Partial<Record<Code, Finger>>
   shortcuts: ShortcutSettings
 }
@@ -87,6 +88,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   errorMode: 'block',
   strictShift: false,
   showContentEditor: false,
+  unlockAllLessons: false,
   fingerOverrides: {},
   shortcuts: DEFAULT_SHORTCUTS,
 }
@@ -156,6 +158,10 @@ export function createSettingsStore(storage: SafeStorage): SettingsStore {
           typeof parsed.showContentEditor === 'boolean'
             ? parsed.showContentEditor
             : DEFAULT_SETTINGS.showContentEditor,
+        unlockAllLessons:
+          typeof parsed.unlockAllLessons === 'boolean'
+            ? parsed.unlockAllLessons
+            : DEFAULT_SETTINGS.unlockAllLessons,
         shortcuts:
           normalizeShortcutSettings(parsed.shortcuts) ?? DEFAULT_SHORTCUTS,
       }

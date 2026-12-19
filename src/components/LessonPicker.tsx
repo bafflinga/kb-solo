@@ -12,6 +12,7 @@ export interface LessonPickerProps {
   progress: LessonProgress[]
   completedIds: ReadonlySet<string>
   lessonIds?: ReadonlySet<string>
+  unlockAll?: boolean
   onSelect(id: string): void
   onHover?(id: string | null): void
 }
@@ -22,6 +23,7 @@ export function LessonPicker({
   progress,
   completedIds,
   lessonIds,
+  unlockAll = false,
   onSelect,
   onHover,
 }: LessonPickerProps) {
@@ -44,7 +46,7 @@ export function LessonPicker({
               meta={meta}
               stars={record?.stars ?? 0}
               bestNetWpm={record?.bestNetWpm ?? 0}
-              unlocked={isUnlocked(meta, completedIds, lessonIds)}
+              unlocked={unlockAll || isUnlocked(meta, completedIds, lessonIds)}
               onSelect={() => onSelect(meta.id)}
               onHover={onHover}
             />
