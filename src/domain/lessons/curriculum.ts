@@ -70,6 +70,11 @@ export function makeProvider(
     throw new Error(`Missing lesson kind for ${meta.id}`)
   }
   const variants = content.variants
+  const templateCount = Math.max(
+    1,
+    content.variants.length,
+    ...Object.values(content.layoutVariants ?? {}).map((set) => set.length),
+  )
 
   function drillCuesFor(
     layout: Layout,
@@ -182,7 +187,7 @@ export function makeProvider(
   return {
     meta,
     kind,
-    templateCount: variants.length,
+    templateCount,
     createCues: (layout?: Layout, options?: CreateCuesOptions): Cue[] =>
       generatedCues(layout, options).cues,
     createGeneratedCues: generatedCues,

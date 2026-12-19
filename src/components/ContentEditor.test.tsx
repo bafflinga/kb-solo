@@ -234,6 +234,36 @@ describe('ContentEditor', () => {
     )
   })
 
+  it('adds and removes variants on a layout-aware lesson', async () => {
+    await render('ru-pinky-top', 'ru-jcuken-mac-iso')
+    const initial = textareas().length
+    const valid = textareas()[0]?.value ?? ''
+
+    await click(button('Add variant'))
+    expect(textareas()).toHaveLength(initial + 1)
+    await type(textareas()[initial] as HTMLTextAreaElement, valid)
+    await click(button('Save'))
+
+    expect(container.querySelector('[role="alert"]')).toBeNull()
+    let document = (await lessonsDb.getOverride('ru-pinky-top'))?.document
+    expect(document?.variants).toHaveLength(initial)
+    expect(
+      document?.layoutVariants?.['ru-jcuken-mac-iso'],
+    ).toHaveLength(initial + 1)
+
+    const remove = container.querySelectorAll<HTMLButtonElement>(
+      '.content-variant-actions button:last-child',
+    )
+    await click(remove[initial] as HTMLButtonElement)
+    await click(button('Save'))
+
+    document = (await lessonsDb.getOverride('ru-pinky-top'))?.document
+    expect(document?.variants).toHaveLength(initial)
+    expect(
+      document?.layoutVariants?.['ru-jcuken-mac-iso'],
+    ).toHaveLength(initial)
+  })
+
   it('rejects an empty variant', async () => {
     await render('en-home-right')
     await type(textareas()[0] as HTMLTextAreaElement, '   ')

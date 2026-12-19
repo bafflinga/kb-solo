@@ -71,4 +71,27 @@ describe('language download caching', () => {
     expect(fetchCount('en.json')).toBe(1)
     expect(fetchCount('manifest.json')).toBe(1)
   })
+
+  it('re-fetches a matching-hash document with an unusable shape', async () => {
+    vi.resetModules()
+    const { loadContent: freshLoadContent } = await import('./contentStore')
+    const { lessonsDb: freshDb } = await import('../../storage/lessonsDb')
+    const hash = manifest.files.find((entry) => entry.language === 'en')?.hash
+    const stale: LanguageContent = {
+      formatVersion: 2,
+      language: 'en',
+      lessons: { 'en-home-left': { formatVersion: 2, variants: [] } },
+    }
+    await freshDb.putLanguage({
+      language: 'en',
+      document: stale,
+      hash: hash ?? '',
+      updatedAt: 0,
+    })
+
+    const content = await freshLoadContent('en-home-left')
+
+    expect(content.variants).toHaveLength(4)
+    expect(fetchCount('en.json')).toBe(1)
+  })
 })

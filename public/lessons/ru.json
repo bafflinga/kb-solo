@@ -1,9 +1,9 @@
 {
-  "formatVersion": 1,
+  "formatVersion": 2,
   "language": "ru",
   "lessons": {
     "ru-all-letters": {
-      "formatVersion": 1,
+      "formatVersion": 2,
       "variants": [
         "абв где ёжз ийк лмн опр сту фхц чшщ ъыь эюя",
         "ёжз ийк лмн опр сту фхц чшщ ъыь эюя абв где",
@@ -12,7 +12,7 @@
       ]
     },
     "ru-bottom-both": {
-      "formatVersion": 1,
+      "formatVersion": 2,
       "variants": [
         "яч ть сми б/ ю/ ьт ячс миб",
         "ть яч б/ сми ю/ ьт ячс ть",
@@ -30,7 +30,7 @@
       }
     },
     "ru-bottom-left": {
-      "formatVersion": 1,
+      "formatVersion": 2,
       "variants": [
         "яч сми и мс чя ячс мия чсми",
         "сми яч и мс чя мия ячс ичсм",
@@ -40,7 +40,7 @@
       "canonicalLayout": "ru-jcuken"
     },
     "ru-bottom-right": {
-      "formatVersion": 1,
+      "formatVersion": 2,
       "variants": [
         "ть б/ ю/ ьт /б тю /ь тьб ю/",
         "б/ ть /ю /б ьт ю/ б/ть ю/ть",
@@ -58,7 +58,7 @@
       }
     },
     "ru-caps": {
-      "formatVersion": 1,
+      "formatVersion": 2,
       "variants": [
         "Анна Борис Вера Глеб Дима Ева Ёж Жанна Зоя Иван",
         "Коля Лена Миша Нина Олег Пётр Рома Света Таня Уля",
@@ -67,7 +67,7 @@
       ]
     },
     "ru-code": {
-      "formatVersion": 1,
+      "formatVersion": 2,
       "variants": [
         "Если Счётчик = 0 Тогда\n  Сообщить(\"Готово\");\nКонецЕсли;",
         "Для Номер = 1 По 5 Цикл\n  Сумма = Сумма + Номер;\nКонецЦикла;",
@@ -76,7 +76,7 @@
       ]
     },
     "ru-digits-left": {
-      "formatVersion": 1,
+      "formatVersion": 2,
       "variants": [
         "11 22 33 44 55 12 23 34 45 51 123 345 512",
         "21 32 43 54 15 1234 2345 3451 4512 5123",
@@ -86,7 +86,7 @@
       "canonicalLayout": "ru-jcuken"
     },
     "ru-digits-right": {
-      "formatVersion": 1,
+      "formatVersion": 2,
       "variants": [
         "66 77 88 99 00 67 78 89 90 06 678 890 067",
         "76 87 98 09 60 6789 7890 8906 9067 0678",
@@ -96,7 +96,7 @@
       "canonicalLayout": "ru-jcuken"
     },
     "ru-home-both": {
-      "formatVersion": 1,
+      "formatVersion": 2,
       "variants": [
         "фыва олдж фыва олдж фд ол жа вл",
         "вода два лад жало фал дол фыва олдж",
@@ -106,7 +106,7 @@
       "canonicalLayout": "ru-jcuken"
     },
     "ru-home-left": {
-      "formatVersion": 1,
+      "formatVersion": 2,
       "variants": [
         "фы ва фа вы аф ваф ыфа фыва афыв вафы",
         "фа вы фы ва ыф ав фыва вафы афыв ываф",
@@ -116,7 +116,7 @@
       "canonicalLayout": "ru-jcuken"
     },
     "ru-home-right": {
-      "formatVersion": 1,
+      "formatVersion": 2,
       "variants": [
         "ол дл жо ло дж олдж лдож жлод",
         "дж ло ол жд лож дож олдж ждло",
@@ -126,7 +126,7 @@
       "canonicalLayout": "ru-jcuken"
     },
     "ru-index-both": {
-      "formatVersion": 1,
+      "formatVersion": 2,
       "variants": [
         "ап кем ино рть миг рен кап тон мир",
         "тон мир кап рен миг ино кем ап рть",
@@ -136,7 +136,7 @@
       "canonicalLayout": "ru-jcuken"
     },
     "ru-index-bottom": {
-      "formatVersion": 1,
+      "formatVersion": 2,
       "variants": [
         "ми ти мь им ит ьм мити тьми имти ьтим",
         "ть ми им ти мь ит ьмит тими мить имть",
@@ -146,7 +146,7 @@
       "canonicalLayout": "ru-jcuken"
     },
     "ru-index-mid": {
-      "formatVersion": 1,
+      "formatVersion": 2,
       "variants": [
         "прп арар аопо поа по ао ар орпр",
         "попр ара прао ар ао аоар рп ооп по",
@@ -156,7 +156,7 @@
       "canonicalLayout": "ru-jcuken"
     },
     "ru-index-top": {
-      "formatVersion": 1,
+      "formatVersion": 2,
       "variants": [
         "кген кгкг кнкн кне егк ен еген ег",
         "ене кгег кген кг нгге кн енкг кне",
@@ -165,9 +165,8 @@
       ],
       "canonicalLayout": "ru-jcuken"
     },
-
     "ru-middle-both": {
-      "formatVersion": 1,
+      "formatVersion": 2,
       "variants": [
         "ву сл шб ус вл уш сб лв буш сул",
         "сл ву уш лв сб шб ус вл сул буш",
@@ -177,7 +176,7 @@
       "canonicalLayout": "ru-jcuken"
     },
     "ru-pinky-both": {
-      "formatVersion": 1,
+      "formatVersion": 2,
       "variants": [
         "фй яж хъ эз я/ фё >ж ]зх йэ",
         "яж фй хъ з/ эё >й ]фз хэ ж",
@@ -187,7 +186,7 @@
       "canonicalLayout": "ru-jcuken-mac-iso"
     },
     "ru-pinky-home-bottom": {
-      "formatVersion": 1,
+      "formatVersion": 2,
       "variants": [
         "фж эф жэ фэ жф эж фжэ .я я. я. .я .я я. я.",
         "жф эж фэ жэ фж эф жэ ф я. .я .я я. я. .я .я",
@@ -205,7 +204,7 @@
       }
     },
     "ru-pinky-top": {
-      "formatVersion": 1,
+      "formatVersion": 2,
       "variants": [
         "йз ъё зй хъ йёх з йзх ъ\\",
         "зй хъё зё йх \\зх ёйъ зйх ",
@@ -229,7 +228,7 @@
       }
     },
     "ru-prose": {
-      "formatVersion": 1,
+      "formatVersion": 2,
       "variants": [
         "Ранним утром мы вышли к реке и долго шли по тихой набережной. Вода отражала небо, а лёгкий ветер приносил прохладу и запах травы.",
         "После работы он зашёл в маленькое кафе на углу и заказал чай. За окном медленно темнело, и город становился спокойным и тихим.",
@@ -238,7 +237,7 @@
       ]
     },
     "ru-punctuation": {
-      "formatVersion": 1,
+      "formatVersion": 2,
       "variants": [
         "., !? ;: \"- ., !? ;: \"- ., !? ;:",
         "!? ., \"- ;: !? ., \"- ;: !? ., \"-",
@@ -247,7 +246,7 @@
       ]
     },
     "ru-ring-both": {
-      "formatVersion": 1,
+      "formatVersion": 2,
       "variants": [
         "ыц щд чю ды цы щю дч юц ыд щч",
         "щд ыц дч щю цы чю юц ды щч ыд",
@@ -257,7 +256,7 @@
       "canonicalLayout": "ru-jcuken"
     },
     "ru-top-both": {
-      "formatVersion": 1,
+      "formatVersion": 2,
       "variants": [
         "йц нг уке шщ ке знг йцу гшщ хъ \\",
         "нг йц шщ уке знг гшщ йцу ке хъ \\",
@@ -267,7 +266,7 @@
       "canonicalLayout": "ru-jcuken"
     },
     "ru-top-left": {
-      "formatVersion": 1,
+      "formatVersion": 2,
       "variants": [
         "йц уке кеу цй йцке укец йцу ке",
         "уке йц кеу цй ке йцу укец цйке",
@@ -277,7 +276,7 @@
       "canonicalLayout": "ru-jcuken"
     },
     "ru-top-right": {
-      "formatVersion": 1,
+      "formatVersion": 2,
       "variants": [
         "нг шщ зх ъ\\ гн щш хъ зн гшщ",
         "шщ нг хъ з\\ гн зщ шн ъх гш",
@@ -287,7 +286,7 @@
       "canonicalLayout": "ru-jcuken"
     },
     "ru-words": {
-      "formatVersion": 1,
+      "formatVersion": 2,
       "variants": [
         [
           "дом",

@@ -4,15 +4,19 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { lessonsDb } from '../../storage/lessonsDb'
 import {
   applyPack,
+  contentAllowedCharsFor,
   exportPack,
   loadContent,
+  packToJson,
+  parseLanguageContent,
   parsePack,
   resetOverride,
   setOverride,
   validateLessonContent,
 } from './contentStore'
 import { PACK_FORMAT } from './contentStore'
-import type { LayoutId } from '../types'
+import { getLessonMeta } from './registry'
+import type { ContentLanguage, LayoutId } from '../types'
 import type { LanguageContent, LessonContent } from './types'
 
 const lessonsDir = path.resolve(process.cwd(), 'public/lessons')
@@ -228,8 +232,8 @@ describe('lesson content store', () => {
         { ...document, layoutVariants: { 'us-qwerty': ['asdf', 'asdf'] } },
         'drill',
         allowed,
-      ).some((issue) => issue.code === 'variants'),
-    ).toBe(true)
+      ),
+    ).toEqual([])
     expect(
       validateLessonContent(
         { ...document, layoutVariants: { 'no-such-layout': ['asdf'] } },
@@ -293,11 +297,120 @@ describe('lesson content store', () => {
         format: PACK_FORMAT,
         formatVersion: 1,
         items: {
-          'en-code': { formatVersion: 2, variants: [] },
+          'en-code': { formatVersion: 3, variants: [] },
         },
       }),
     )
     expect(parsed.items).toEqual([])
     expect(parsed.skipped).toEqual(['en-code'])
+
+    expect(() =>
+      parsePack(
+        JSON.stringify({ format: PACK_FORMAT, formatVersion: 3, items: {} }),
+      ),
+    ).toThrow('Not a KB Solo content pack')
+  })
+
+  it('accepts v1 packs for backwards compatibility', () => {
+    const parsed = parsePack(
+      JSON.stringify({
+        format: PACK_FORMAT,
+        formatVersion: 1,
+        items: {
+          'en-home-left': {
+            formatVersion: 1,
+            variants: ['asdf'],
+            canonicalLayout: 'us-qwerty',
+          },
+        },
+      }),
+    )
+
+    expect(parsed.items).toHaveLength(1)
+    expect(parsed.items[0]?.document).toEqual({
+      formatVersion: 1,
+      variants: ['asdf'],
+      canonicalLayout: 'us-qwerty',
+    })
+  })
+
+  it('round-trips layout-aware content through export and import', async () => {
+    const shipped = JSON.parse(
+      languageTexts['ru.json'] ?? '{}',
+    ) as LanguageContent
+    const document = shipped.lessons['ru-pinky-top']
+    expect(document?.layoutVariants).toBeDefined()
+
+    await setOverride('ru-pinky-top', document as LessonContent)
+    const pack = await exportPack(['ru-pinky-top'])
+    const parsed = parsePack(packToJson(pack))
+    expect(pack.formatVersion).toBe(2)
+    expect(parsed.skipped).toEqual([])
+    expect(parsed.items[0]?.document).toEqual(document)
+
+    await resetOverride('ru-pinky-top')
+    expect(await applyPack(parsed)).toEqual({
+      applied: ['ru-pinky-top'],
+      conflicts: [],
+    })
+    expect((await lessonsDb.getOverride('ru-pinky-top'))?.document).toEqual(
+      document,
+    )
+    await resetOverride('ru-pinky-top')
+  })
+
+  it('uses real layout focus data for per-layout validation', () => {
+    const meta = getLessonMeta('ru-pinky-top')
+    if (!meta?.kind) {
+      throw new Error('Missing lesson meta')
+    }
+    const allowed = contentAllowedCharsFor(meta, 'ru-jcuken')
+    const base = allowed('ru-jcuken')
+    const iso = allowed('ru-jcuken-mac-iso')
+    const isoOnly = [...(iso ?? [])].find((char) => !base?.has(char))
+    expect(isoOnly).toBeDefined()
+
+    const shipped = JSON.parse(
+      languageTexts['ru.json'] ?? '{}',
+    ) as LanguageContent
+    const document = shipped.lessons['ru-pinky-top'] as LessonContent
+
+    expect(
+      validateLessonContent(
+        { ...document, layoutVariants: { 'ru-jcuken-mac-iso': [isoOnly] } },
+        meta.kind,
+        allowed,
+      ),
+    ).toEqual([])
+
+    const forbidden = [...(base ?? [])].find((char) => !iso?.has(char))
+    expect(forbidden).toBeDefined()
+    expect(
+      validateLessonContent(
+        { ...document, layoutVariants: { 'ru-jcuken-mac-iso': [forbidden] } },
+        meta.kind,
+        allowed,
+      ).some((issue) => issue.code === 'focus-keys'),
+    ).toBe(true)
+  })
+
+  it('parses every shipped lesson including per-layout data', () => {
+    let layoutAware = 0
+    for (const file of Object.keys(languageTexts)) {
+      const language = file.replace(/\.json$/, '') as ContentLanguage
+      const document = parseLanguageContent(
+        JSON.parse(languageTexts[file] ?? '{}'),
+        language,
+      )
+      expect(document.formatVersion).toBe(2)
+      expect(Object.keys(document.lessons).length).toBeGreaterThan(0)
+      for (const lesson of Object.values(document.lessons)) {
+        expect(lesson.formatVersion).toBe(2)
+        if (lesson.layoutVariants) {
+          layoutAware += 1
+        }
+      }
+    }
+    expect(layoutAware).toBeGreaterThan(0)
   })
 })

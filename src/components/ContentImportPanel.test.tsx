@@ -3,7 +3,8 @@ import { act } from 'react'
 import { createRoot } from 'react-dom/client'
 import type { Root } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { PACK_FORMAT } from '../domain/lessons/contentStore'
+import { PACK_FORMAT, setOverride } from '../domain/lessons/contentStore'
+import type { LessonContent } from '../domain/lessons/types'
 import { lessonsDb } from '../storage/lessonsDb'
 import { ContentImportPanel } from './ContentImportPanel'
 
@@ -55,7 +56,13 @@ describe('ContentImportPanel', () => {
     })
   }
 
-  const pack = {
+  const pack: {
+    format: string
+    formatVersion: number
+    exportedAt: number
+    description: string
+    items: Record<string, LessonContent>
+  } = {
     format: PACK_FORMAT,
     formatVersion: 1,
     exportedAt: 1,
@@ -66,7 +73,7 @@ describe('ContentImportPanel', () => {
     },
   }
 
-  async function loadPack(): Promise<void> {
+  async function loadPack(source = pack): Promise<void> {
     await act(async () => {
       root.render(
         <ContentImportPanel
@@ -80,7 +87,7 @@ describe('ContentImportPanel', () => {
     const input =
       container.querySelector<HTMLInputElement>('input[type="file"]')
     expect(input).toBeDefined()
-    const file = new File([JSON.stringify(pack)], 'pack.json', {
+    const file = new File([JSON.stringify(source)], 'pack.json', {
       type: 'application/json',
     })
     Object.defineProperty(input, 'files', {
@@ -172,6 +179,39 @@ describe('ContentImportPanel', () => {
       }
     })
     expect(raw?.textContent).toContain('"formatVersion"')
+  })
+
+  it('ignores layout-key insertion order when comparing imports', async () => {
+    await setOverride('en-home-left', {
+      formatVersion: 2,
+      variants: ['asdf'],
+      canonicalLayout: 'us-qwerty',
+      layoutVariants: {
+        'us-qwerty-mac': ['asdf'],
+        'us-qwerty-mac-iso': ['asdf'],
+      },
+    })
+    await loadPack({
+      ...pack,
+      items: {
+        'en-home-left': {
+          formatVersion: 2,
+          variants: ['asdf'],
+          canonicalLayout: 'us-qwerty',
+          layoutVariants: {
+            'us-qwerty-mac-iso': ['asdf'],
+            'us-qwerty-mac': ['asdf'],
+          },
+        } as LessonContent,
+      },
+    })
+    await act(async () => {})
+
+    expect(
+      [...container.querySelectorAll('.content-preview')].some((details) =>
+        details.textContent?.includes('Same as current'),
+      ),
+    ).toBe(true)
   })
 
   it('overwrites an existing override only when approved', async () => {

@@ -1,19 +1,38 @@
 import { use, useEffect, useSyncExternalStore } from 'react'
 import { lessonsDb } from '../../storage/lessonsDb'
 import { isLayoutId } from '../layout'
-import type { ContentLanguage, LayoutId } from '../types'
-import { canonicalLayoutFor, contentFocusCharsFor } from '../keyZones'
+import type { ContentLanguage } from '../types'
 import { allLessons, getLessonMeta, isKnownLessonId } from './registry'
+import {
+  CONTENT_FORMAT_VERSION,
+  PACK_FORMAT,
+  contentAllowedCharsFor,
+  isRecord,
+  isSupportedContentVersion,
+  parseValidatedLessonContent,
+  validateLessonContent,
+} from './contentValidation'
+import type {
+  AllowedCharsFor,
+  ContentValidationCode,
+  ContentValidationIssue,
+} from './contentValidation'
 import type {
   LanguageContent,
   LessonContent,
   LessonContentMap,
-  LessonKind,
   LessonMeta,
 } from './types'
 
-export const CONTENT_FORMAT_VERSION = 1
-export const PACK_FORMAT = 'kb-solo-content-pack'
+export {
+  CONTENT_FORMAT_VERSION,
+  PACK_FORMAT,
+  contentAllowedCharsFor,
+  validateLessonContent,
+}
+export type { AllowedCharsFor, ContentValidationCode, ContentValidationIssue }
+
+const MANIFEST_FORMAT_VERSION = 1
 const BASE_URL = import.meta.env.BASE_URL ?? '/'
 
 export interface ContentManifest {
@@ -46,149 +65,8 @@ export interface ApplyResult {
   conflicts: string[]
 }
 
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
-}
-
 function isLanguage(value: unknown): value is ContentLanguage {
   return value === 'en' || value === 'ru'
-}
-
-export type ContentValidationCode =
-  'format' | 'variants' | 'variant-shape' | 'focus-keys'
-
-export interface ContentValidationIssue {
-  code: ContentValidationCode
-  message: string
-}
-
-/** Resolves the characters a lesson may use for the canonical set or a layout. */
-export type AllowedCharsFor = (
-  layoutId?: LayoutId,
-) => ReadonlySet<string> | undefined
-
-export function contentAllowedCharsFor(
-  meta: LessonMeta,
-  canonicalLayoutId?: LayoutId,
-): AllowedCharsFor {
-  const canonical =
-    canonicalLayoutId ?? canonicalLayoutFor(meta)?.id ?? meta.layoutId
-  return (layoutId) => contentFocusCharsFor(meta, layoutId ?? canonical)
-}
-
-export function validateLessonContent(
-  value: unknown,
-  kind: LessonKind,
-  allowedCharsFor?: AllowedCharsFor,
-): ContentValidationIssue[] {
-  if (!isRecord(value)) {
-    return [{ code: 'format', message: 'Lesson content must be an object' }]
-  }
-  const issues: ContentValidationIssue[] = []
-  if (value.formatVersion !== CONTENT_FORMAT_VERSION) {
-    issues.push({
-      code: 'format',
-      message: `Unsupported content format: ${String(value.formatVersion)}`,
-    })
-  }
-  if (
-    value.canonicalLayout !== undefined &&
-    !isLayoutId(value.canonicalLayout)
-  ) {
-    issues.push({
-      code: 'variants',
-      message: `Unknown canonical layout: ${String(value.canonicalLayout)}`,
-    })
-  }
-  if (!Array.isArray(value.variants)) {
-    issues.push({
-      code: 'variants',
-      message: 'Lesson content must contain a variants array',
-    })
-    return issues
-  }
-  if (value.variants.length === 0) {
-    issues.push({
-      code: 'variants',
-      message: 'At least one variant is required',
-    })
-  }
-
-  const sets: { variants: unknown[]; label: string; layoutId?: LayoutId }[] = [
-    { variants: value.variants, label: '' },
-  ]
-  if (value.layoutVariants !== undefined) {
-    if (!isRecord(value.layoutVariants)) {
-      issues.push({
-        code: 'variants',
-        message: 'layoutVariants must be an object',
-      })
-    } else {
-      for (const [layoutId, layoutSet] of Object.entries(
-        value.layoutVariants,
-      )) {
-        if (!isLayoutId(layoutId)) {
-          issues.push({
-            code: 'variants',
-            message: `Unknown layout in layoutVariants: ${layoutId}`,
-          })
-          continue
-        }
-        if (
-          !Array.isArray(layoutSet) ||
-          layoutSet.length !== value.variants.length
-        ) {
-          issues.push({
-            code: 'variants',
-            message: `Invalid layout variants for ${layoutId}`,
-          })
-          continue
-        }
-        sets.push({ variants: layoutSet, label: ` (${layoutId})`, layoutId })
-      }
-    }
-  }
-
-  for (const set of sets) {
-    set.variants.forEach((variant, index) => {
-      const position = index + 1
-      if (kind === 'words') {
-        if (
-          !Array.isArray(variant) ||
-          variant.length === 0 ||
-          variant.some((word) => typeof word !== 'string')
-        ) {
-          issues.push({
-            code: 'variant-shape',
-            message: `Invalid words variant ${position}${set.label}`,
-          })
-        }
-      } else if (typeof variant !== 'string' || variant.trim().length === 0) {
-        issues.push({
-          code: 'variant-shape',
-          message: `Invalid ${kind} variant ${position}${set.label}`,
-        })
-      }
-    })
-    const allowedChars = allowedCharsFor?.(set.layoutId)
-    if (kind === 'drill' && allowedChars) {
-      set.variants.forEach((variant, index) => {
-        if (typeof variant !== 'string') {
-          return
-        }
-        const outside = Array.from(variant).find(
-          (char) => char.trim().length > 0 && !allowedChars.has(char),
-        )
-        if (outside !== undefined) {
-          issues.push({
-            code: 'focus-keys',
-            message: `Variant ${index + 1}${set.label} uses ${JSON.stringify(outside)} outside the focus keys`,
-          })
-        }
-      })
-    }
-  }
-  return issues
 }
 
 function parseLessonContent(value: unknown, meta: LessonMeta): LessonContent {
@@ -200,37 +78,20 @@ function parseLessonContent(value: unknown, meta: LessonMeta): LessonContent {
     isRecord(value) && isLayoutId(value.canonicalLayout)
       ? value.canonicalLayout
       : undefined
-  const issues = validateLessonContent(
+  return parseValidatedLessonContent(
     value,
     kind,
     contentAllowedCharsFor(meta, canonicalLayoutId),
   )
-  if (issues.length > 0) {
-    throw new Error(issues[0]?.message)
-  }
-  const record = value as Record<string, unknown>
-  const parsed: LessonContent = {
-    formatVersion: CONTENT_FORMAT_VERSION,
-    variants: record.variants as unknown[],
-  }
-  if (isLayoutId(record.canonicalLayout)) {
-    parsed.canonicalLayout = record.canonicalLayout
-  }
-  if (isRecord(record.layoutVariants)) {
-    parsed.layoutVariants = record.layoutVariants as Partial<
-      Record<LayoutId, unknown[]>
-    >
-  }
-  return parsed
 }
 
-function parseLanguageContent(
+export function parseLanguageContent(
   value: unknown,
   language: ContentLanguage,
 ): LanguageContent {
   if (
     !isRecord(value) ||
-    value.formatVersion !== CONTENT_FORMAT_VERSION ||
+    !isSupportedContentVersion(value.formatVersion) ||
     value.language !== language ||
     !isRecord(value.lessons)
   ) {
@@ -245,7 +106,7 @@ function parseLanguageContent(
     lessons[id] = parseLessonContent(raw, meta)
   }
   return {
-    formatVersion: CONTENT_FORMAT_VERSION,
+    formatVersion: value.formatVersion,
     language,
     lessons,
   }
@@ -270,7 +131,7 @@ export function loadManifest(): Promise<ContentManifest> {
       const value = await fetchJson(`${BASE_URL}lessons/manifest.json`)
       if (
         !isRecord(value) ||
-        value.formatVersion !== CONTENT_FORMAT_VERSION ||
+        value.formatVersion !== MANIFEST_FORMAT_VERSION ||
         !Array.isArray(value.files)
       ) {
         throw new Error('Invalid lesson manifest')
@@ -290,7 +151,7 @@ export function loadManifest(): Promise<ContentManifest> {
           hash: entry.hash,
         }
       })
-      return { formatVersion: CONTENT_FORMAT_VERSION, files }
+      return { formatVersion: MANIFEST_FORMAT_VERSION, files }
     })().catch((error: unknown) => {
       manifestPromise = undefined
       throw error
@@ -316,7 +177,11 @@ export function loadLanguage(
     }
     const stored = await lessonsDb.getLanguage(language)
     if (stored?.hash === entry.hash) {
-      return stored.document
+      try {
+        return parseLanguageContent(stored.document, language)
+      } catch (error) {
+        void error
+      }
     }
     const document = parseLanguageContent(
       await fetchJson(`${BASE_URL}lessons/${entry.file}`),
@@ -479,7 +344,7 @@ export function parsePack(text: string): ParsedPack {
   if (
     !isRecord(value) ||
     value.format !== PACK_FORMAT ||
-    value.formatVersion !== CONTENT_FORMAT_VERSION ||
+    !isSupportedContentVersion(value.formatVersion) ||
     !isRecord(value.items)
   ) {
     throw new Error('Not a KB Solo content pack')

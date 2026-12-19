@@ -1,7 +1,7 @@
 {
   "name": "kb-solo",
   "private": true,
-  "version": "0.4.7",
+  "version": "0.5.0",
   "type": "module",
   "packageManager": "yarn@4.18.1",
   "scripts": {
@@ -15,8 +15,8 @@
     "format:check": "prettier --check .",
     "test": "vitest run",
     "test:watch": "vitest",
-    "content:manifest": "node scripts/extract-lesson-content.mjs",
-    "content:merge": "node scripts/merge-community-pack.mjs"
+    "content:manifest": "node --import ./scripts/lib/ts-resolve.mjs scripts/extract-lesson-content.mjs",
+    "content:merge": "node --import ./scripts/lib/ts-resolve.mjs scripts/merge-community-pack.mjs"
   },
   "dependencies": {
     "@faker-js/faker": "10.6.0",
